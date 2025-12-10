@@ -1,6 +1,6 @@
 FROM php:8.2-fpm
 
-# Установка зависимостей
+# установка тотото
 RUN apt-get update && apt-get install -y \
     git \
     curl \
@@ -12,16 +12,29 @@ RUN apt-get update && apt-get install -y \
     libzip-dev \
     libpq-dev \
     libicu-dev \
+    libfreetype6-dev \
+    libjpeg62-turbo-dev \
+    libwebp-dev \
+    libxpm-dev \
+    default-mysql-client \
+    redis-tools \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp --with-xpm \
     && docker-php-ext-install \
-    pdo_mysql \
-    mbstring \
-    exif \
-    pcntl \
-    bcmath \
-    gd \
-    intl \
-    zip \
-    opcache
+        pdo_mysql \
+        mbstring \
+        exif \
+        pcntl \
+        bcmath \
+        gd \
+        intl \
+        zip \
+        opcache \
+        sockets \
+        soap \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
 # Установка Redis расширения
 RUN pecl install redis && docker-php-ext-enable redis

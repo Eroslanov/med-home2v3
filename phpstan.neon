@@ -1,0 +1,13 @@
+parameters:
+    level: 8
+    paths:
+        - src/
+        - tests/
+    excludePaths:
+        - var/
+        - vendor/
+        - node_modules/
+        - public/
+        - translations/
+    checkMissingIterableValueType: false
+    reportUnmatchedIgnoredErrors: false

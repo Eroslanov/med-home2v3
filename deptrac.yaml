@@ -1,0 +1,45 @@
+deptrac:
+  paths:
+    - ./src
+  exclude_files:
+    - '#.*test.*#'
+  layers:
+    - name: Controller
+      collectors:
+        - type: className
+          regex: .*Controller.*
+    - name: Entity
+      collectors:
+        - type: className
+          regex: .*Entity.*
+    - name: Repository
+      collectors:
+        - type: className
+          regex: .*Repository.*
+    - name: Service
+      collectors:
+        - type: className
+          regex: .*Service.*
+    - name: Form
+      collectors:
+        - type: className
+          regex: .*Form.*
+    - name: Security
+      collectors:
+        - type: className
+          regex: .*Security.*
+  ruleset:
+    Controller:
+      - Service
+      - Entity
+      - Form
+    Service:
+      - Entity
+      - Repository
+      - Security
+    Repository:
+      - Entity
+    Form:
+      - Entity
+    Security: ~
+    Entity: ~
