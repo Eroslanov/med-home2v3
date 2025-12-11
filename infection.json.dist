@@ -1,50 +1,94 @@
 {
-  "$schema": "vendor/infection/infection/resources/schema.json",
-  "source": {
-    "directories": [
-      "src"
-    ],
-    "excludes": [
-      "src/Migrations",
-      "src/Kernel.php"
-    ]
-  },
-  "logs": {
-    "html": "var/log/infection.html",
-    "text": "var/log/infection.log",
-    "summary": "var/log/infection-summary.log",
-    "debug": "var/log/infection-debug.log"
-  },
-  "mutators": {
-    "@default": true,
-    "@function_signature": false,
-    "TrueValue": {
-      "ignore": [
-        "App\\Service\\*"
-      ]
+    "$schema": "https://raw.githubusercontent.com/infection/infection/master/resources/schema.json",
+    "source": {
+        "directories": ["src"]
     },
-    "FalseValue": {
-      "ignore": [
-        "App\\Service\\*"
-      ]
-    }
-  },
-  "testFramework": "phpunit",
-  "bootstrap": "vendor/autoload.php",
-  "initialTestsPhpOptions": "-d zend.enable_gc=0",
-  "testFrameworkOptions": "--testsuite=default",
-  "tmpDir": "var/cache/infection",
-  "minMsi": 70,
-  "minCoveredMsi": 80,
-  "ignoreMsiWithNoMutations": true,
-  "noProgress": false,
-  "showMutations": true,
-  "logVerbosity": "default",
-  "skipCoverage": false,
-  "gitDiffFilter": {
-    "exclude": {
-      "src/Kernel.php": true,
-      "src/Migrations/*": true
-    }
-  }
+    "logs": {
+        "text": "infection.log",
+        "summary": "infection-summary.log",
+        "json": "infection.json",
+        "github": true
+    },
+    "mutators": {
+        "@default": true,
+        "ArrayItem": {
+            "enabled": true
+        },
+        "Assignment": {
+            "enabled": true
+        },
+        "BinaryOp": {
+            "enabled": true
+        },
+        "Boolean": {
+            "enabled": true
+        },
+        "Cast": {
+            "enabled": true
+        },
+        "ConditionalBoundary": {
+            "enabled": true
+        },
+        "ConditionalNegotiation": {
+            "enabled": true
+        },
+        "Equal": {
+            "enabled": true
+        },
+        "FunctionCall": {
+            "enabled": true
+        },
+        "Identical": {
+            "enabled": true
+        },
+        "Increment": {
+            "enabled": true
+        },
+        "Loop": {
+            "enabled": true
+        },
+        "MethodCall": {
+            "enabled": true
+        },
+        "NewObject": {
+            "enabled": true
+        },
+        "Number": {
+            "enabled": true
+        },
+        "Plus": {
+            "enabled": true
+        },
+        "Property": {
+            "enabled": true
+        },
+        "ReturnValue": {
+            "enabled": true
+        },
+        "Shift": {
+            "enabled": true
+        },
+        "Sort": {
+            "enabled": true
+        },
+        "Switch": {
+            "enabled": true
+        },
+        "Throw": {
+            "enabled": true
+        },
+        "Unwrap": {
+            "enabled": true
+        },
+        "Yield_": {
+            "enabled": true
+        }
+    },
+    "timeout": 10,
+    "minMsi": 70,
+    "minCoveredMsi": 80,
+    "testFramework": "phpunit",
+    "bootstrap": "vendor/autoload.php",
+    "initialTestsPhpOptions": "-d zend.enable_gc=0",
+    "testFrameworkOptions": "--configuration=phpunit.xml.dist"
 }

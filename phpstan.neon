@@ -1,13 +1,35 @@
 parameters:
-    level: 8
+    level: max
     paths:
-        - src/
-        - tests/
+        - src
+        - tests
     excludePaths:
-        - var/
-        - vendor/
-        - node_modules/
-        - public/
-        - translations/
+        - src/Migrations/*
+        - var/*
+        - vendor/*
+        - node_modules/*
+    ignoreErrors:
+        - '#PHPDoc tag @var#'
+    
     checkMissingIterableValueType: false
     reportUnmatchedIgnoredErrors: false
+    
+    symfony:
+        container_xml_path: var/cache/test/App_KernelTestDebugContainer.xml
+        constant_hassers: true
+    
+    doctrine:
+        dql_runner: false
+    
+    checkGenericClassInNonGenericObjectType: false
+    
+    treatPhpDocTypesAsCertain: false
+    
+    universalObjectCratesClasses:
+        - stdClass
+        - SimpleXMLElement
+        - DOMDocument
+    
+    parallel:
+        maximumNumberOfProcesses: 4
+        processTimeout: 120.0

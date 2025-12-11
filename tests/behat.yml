@@ -1,0 +1,28 @@
+default:
+  suites:
+    default:
+      contexts:
+        - App\Tests\Behat\FeatureContext
+        - Behat\MinkExtension\Context\MinkContext
+        - Behat\MinkExtension\Context\RawMinkContext
+      filters:
+        tags: "~@wip"
+  
+  extensions:
+    Behat\MinkExtension:
+      base_url: 'http://localhost:8000'
+      sessions:
+        default:
+          symfony: ~
+        javascript:
+          selenium2:
+            wd_host: "http://localhost:4444/wd/hub"
+      browser_name: 'chrome'
+      show_cmd: 'open %s'
+    
+    FriendsOfBehat\SymfonyExtension:
+      kernel:
+        class: App\Kernel
+        bootstrap: config/bootstrap.php
+        env: test
+        debug: true

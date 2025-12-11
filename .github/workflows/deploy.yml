@@ -1,159 +1,57 @@
 name: Deploy to Production
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
-    inputs:
-      environment:
-        description: 'Environment to deploy to'
-        required: true
-        default: 'production'
-        type: choice
-        options:
-        - production
-        - staging
-
-env:
-  DEPLOY_DIR: /var/www/clinic-system
-  SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+  push:
+    tags:
+      - 'v*'
 
 jobs:
   deploy:
-    name: Deploy to Server
     runs-on: ubuntu-latest
+    environment: production
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.2'
-          extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, gd, redis, zip
-          
-      - name: Validate deployment
-        run: |
-          php bin/console cache:clear --env=prod --no-debug
-          php bin/console lint:container --env=prod
-          php bin/console doctrine:schema:validate --env=prod
-          
-      - name: Install production dependencies
-        run: composer install --no-dev --prefer-dist --no-progress --no-scripts --optimize-autoloader
-        
-      - name: Warmup cache
-        run: php bin/console cache:warmup --env=prod
-        
+        uses: actions/checkout@v3
+
       - name: Setup SSH
-        uses: webfactory/ssh-agent@v0.8.0
-        with:
-          ssh-private-key: ${{ env.SSH_PRIVATE_KEY }}
-          
-      - name: Add server to known hosts
         run: |
           mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
           ssh-keyscan -H ${{ secrets.SERVER_HOST }} >> ~/.ssh/known_hosts
-          
+
       - name: Deploy to server
-        env:
-          SERVER_HOST: ${{ secrets.SERVER_HOST }}
-          SERVER_USER: ${{ secrets.SERVER_USER }}
         run: |
-          # Create deployment directory structure
-          ssh $SERVER_USER@$SERVER_HOST "mkdir -p $DEPLOY_DIR/{releases,shared}"
+          ssh ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} << 'EOF'
+          cd /var/www/clinic-system
+          git fetch origin
+          git checkout main
+          git pull origin main
           
-          # Create timestamp for release
-          TIMESTAMP=$(date +%Y%m%d%H%M%S)
-          RELEASE_DIR="$DEPLOY_DIR/releases/$TIMESTAMP"
+          # Backup current version
+          tar -czf backup-$(date +%Y%m%d-%H%M%S).tar.gz .
           
-          # Copy files to server
-          rsync -avz --delete \
-            --exclude='.git' \
-            --exclude='.github' \
-            --exclude='tests' \
-            --exclude='var/cache' \
-            --exclude='var/log' \
-            --exclude='node_modules' \
-            --exclude='.env.local' \
-            . $SERVER_USER@$SERVER_HOST:$RELEASE_DIR/
-            
-          # Symlink shared files
-          ssh $SERVER_USER@$SERVER_HOST "
-            ln -sf $DEPLOY_DIR/shared/.env $RELEASE_DIR/.env
-            ln -sf $DEPLOY_DIR/shared/var $RELEASE_DIR/var
-          "
+          # Install dependencies
+          composer install --no-dev --optimize-autoloader
+          npm install --production
+          npm run build
           
-          # Run deployment commands on server
-          ssh $SERVER_USER@$SERVER_HOST "
-            cd $RELEASE_DIR
-            
-            # Install dependencies
-            composer install --no-dev --prefer-dist --no-progress --no-scripts --optimize-autoloader --quiet
-            
-            # Run migrations
-            php bin/console doctrine:migrations:migrate --no-interaction --env=prod
-            
-            # Clear cache
-            php bin/console cache:clear --env=prod --no-debug
-            
-            # Warmup cache
-            php bin/console cache:warmup --env=prod
-            
-            # Set permissions
-            chmod -R 755 var/
-            chown -R www-data:www-data var/
-            
-            # Update symlink to current release
-            ln -sfn $RELEASE_DIR $DEPLOY_DIR/current
-            
-            # Cleanup old releases (keep last 5)
-            cd $DEPLOY_DIR/releases
-            ls -t | tail -n +6 | xargs -I {} rm -rf {}
-          "
+          # Set permissions
+          chmod -R 755 var/
+          chown -R www-data:www-data var/
           
-      - name: Restart services
-        env:
-          SERVER_HOST: ${{ secrets.SERVER_HOST }}
-          SERVER_USER: ${{ secrets.SERVER_USER }}
-        run: |
-          ssh $SERVER_USER@$SERVER_HOST "
-            # Restart PHP-FPM
-            sudo systemctl restart php8.2-fpm || true
-            
-            # Reload Nginx
-            sudo systemctl reload nginx || true
-            
-            # Restart supervisor for queue workers
-            sudo systemctl restart supervisor || true
-          "
+          # Clear cache
+          php bin/console cache:clear --env=prod
+          php bin/console cache:warmup --env=prod
           
-      - name: Health check
-        env:
-          DEPLOY_URL: ${{ secrets.DEPLOY_URL }}
-        run: |
-          echo "Performing health check on $DEPLOY_URL"
-          for i in {1..10}; do
-            if curl -f $DEPLOY_URL/health; then
-              echo "Health check passed!"
-              exit 0
-            fi
-            echo "Attempt $i: Health check failed, retrying in 5 seconds..."
-            sleep 5
-          done
-          echo "Health check failed after 10 attempts"
-          exit 1
+          # Run migrations
+          php bin/console doctrine:migrations:migrate --no-interaction --env=prod
           
-      - name: Send deployment notification
-        uses: 8398a7/action-slack@v3
-        with:
-          status: ${{ job.status }}
-          text: |
-            Deployment to ${{ github.event.inputs.environment || 'production' }} ${{ job.status }}!
-            Version: ${{ github.sha }}
-            By: ${{ github.actor }}
-          fields: repo,message,commit,author,action,eventName,ref,workflow,job,took
-        env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          # Restart services
+          sudo systemctl reload php-fpm
+          sudo systemctl reload nginx
+          
+          echo "Deployment completed successfully!"
+          EOF

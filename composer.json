@@ -33,11 +33,31 @@
     "require-dev": {
         "symfony/debug-bundle": "6.4.*",
         "symfony/maker-bundle": "^1.48",
-        "symfony/phpunit-bridge": "^6.4",
-        "symfony/stopwatch": "6.4.*",
+        "symfony/test-pack": "^1.0",
         "symfony/web-profiler-bundle": "6.4.*",
+        "symfony/phpunit-bridge": "^6.4",
+        "phpunit/phpunit": "^9.6",
         "phpstan/phpstan": "^1.10",
-        "friendsofphp/php-cs-fixer": "^3.22"
+        "phpstan/phpstan-doctrine": "^1.3",
+        "phpstan/phpstan-symfony": "^1.2",
+        "phpstan/phpstan-phpunit": "^1.3",
+        "friendsofphp/php-cs-fixer": "^3.22",
+        "infection/infection": "^0.27",
+        "roave/security-advisories": "dev-latest",
+        "symfony/stopwatch": "6.4.*",
+        "liip/test-fixtures-bundle": "^2.0",
+        "dama/doctrine-test-bundle": "^7.0",
+        "zenstruck/foundry": "^1.22",
+        "nelmio/alice": "^3.0",
+        "fakerphp/faker": "^1.21",
+        "behat/behat": "^3.12",
+        "behat/symfony2-extension": "^2.1",
+        "behat/mink": "^1.10",
+        "behat/mink-extension": "^2.3",
+        "behat/mink-browserkit-driver": "^1.4",
+        "pestphp/pest": "^2.0",
+        "pestphp/pest-plugin-symfony": "^2.0",
+        "vimeo/psalm": "^5.13"
     },
     "config": {
         "allow-plugins": {
@@ -57,15 +77,35 @@
         }
     },
     "scripts": {
-        "auto-scripts": {
+  "auto-scripts": {
             "cache:clear": "symfony-cmd",
-            "assets:install %PUBLIC_DIR%": "symfony-cmd"
+            "assets:install %PUBLIC_DIR%": "symfony-cmd",
+            "doctrine:migrations:migrate": "symfony-cmd"
         },
         "post-install-cmd": [
             "@auto-scripts"
         ],
         "post-update-cmd": [
             "@auto-scripts"
+        ],
+        "test": [
+            "@lint",
+            "@phpstan",
+            "@phpunit"
+        ],
+        "lint": "vendor/bin/php-cs-fixer fix --dry-run --diff",
+        "fix": "vendor/bin/php-cs-fixer fix",
+        "phpstan": "vendor/bin/phpstan analyse --memory-limit=2G",
+        "phpunit": "vendor/bin/phpunit",
+        "infection": "vendor/bin/infection",
+        "security": "vendor/bin/security-checker security:check",
+        "psalm": "vendor/bin/psalm --show-info=false",
+        "behat": "vendor/bin/behat",
+        "coverage": "vendor/bin/phpunit --coverage-html coverage",
+        "ci": [
+            "@test",
+            "@security",
+            "@psalm"
         ]
     }
 }

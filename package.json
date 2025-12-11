@@ -13,7 +13,8 @@
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "audit": "npm audit",
-    "audit:fix": "npm audit fix"
+    "audit:fix": "npm audit fix",
+    "test:js": "jest"
   },
   "devDependencies": {
     "@babel/core": "^7.23.5",
@@ -32,7 +33,14 @@
     "sass": "^1.69.0",
     "sass-loader": "^13.3.2",
     "style-loader": "^3.3.3",
-    "webpack-notifier": "^1.15.0"
+    "eslint-plugin-symfony": "^0.1.0",
+    "stylelint": "^15.10",
+    "stylelint-config-standard": "^34.0",
+    "postcss": "^8.4",
+
+    "@testing-library/jest-dom": "^6.1",
+    "@testing-library/react": "^14.0",
+    "@testing-library/user-event": "^14.5"
   },
   "dependencies": {
     "@hotwired/stimulus": "^3.2.1",
